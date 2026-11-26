@@ -32,7 +32,7 @@ Process 0 (that is, the initial process):
     {24}let aMk1: bitstring = hkdf_ck(mac_out,nil) in
     {25}let ad: bitstring = hash3(G2B(aIkPub_1),G2B(bIkPub),G2B(aEk2Pub)) in
     {26}let msg1Enc: bitstring = aead_enc(aMk1,secret_msg,ad) in
-    {27}event AliceInvia(aIkPub_1,msg1Enc);
+    {27}event AliceSends(aIkPub_1,msg1Enc);
     {28}out(c, (aIkPub_1,aEk1Pub,aEk2Pub,msg1Enc));
     {29}phase 1;
     {30}out(c, aIkPriv_1)
@@ -60,7 +60,7 @@ Process 0 (that is, the initial process):
     {51}let bMk1: bitstring = hkdf_ck(b_mac_out,nil) in
     {52}let ad_1: bitstring = hash3(G2B(aIkPub),G2B(bIkPub_1),G2B(aEk2Pub_1)) in
     {53}let msg1Dec: bitstring = aead_dec(bMk1,msg1Enc_1,ad_1) in
-    {54}event BobRiceve(aIkPub,msg1Enc_1);
+    {54}event BobReceives(aIkPub,msg1Enc_1);
     {55}phase 1;
     {56}out(c, bIkPriv_1);
     {57}out(c, bSpkPriv_1)
@@ -89,7 +89,7 @@ Process 0 (that is, the initial process):
     {22}let mac_out: bitstring = mac(aCkAB1,nil) in
     {24}let aMk1: bitstring = hkdf_ck(mac_out,nil) in
     {26}let msg1Enc: bitstring = aead_enc(aMk1,secret_msg,ad) in
-    {27}event AliceInvia(aIkPub_1,msg1Enc);
+    {27}event AliceSends(aIkPub_1,msg1Enc);
     {9}let aEk1Pub: G = pk(aEk1Priv) in
     {28}out(c, (aIkPub_1,aEk1Pub,aEk2Pub,msg1Enc));
     {29}phase 1;
@@ -117,7 +117,7 @@ Process 0 (that is, the initial process):
     {49}let b_mac_out: bitstring = mac(bCkAB1,nil) in
     {51}let bMk1: bitstring = hkdf_ck(b_mac_out,nil) in
     {53}let msg1Dec: bitstring = aead_dec(bMk1,msg1Enc_1,ad_1) in
-    {54}event BobRiceve(aIkPub,msg1Enc_1);
+    {54}event BobReceives(aIkPub,msg1Enc_1);
     {55}phase 1;
     {56}out(c, bIkPriv_1);
     {57}out(c, bSpkPriv_1)
@@ -199,7 +199,7 @@ ok, secrecy assumption verified: fact unreachable attacker(bSpkPriv[])
 Starting query not attacker_p1(secret_msg[])
 RESULT not attacker_p1(secret_msg[]) is true.
 Declared: select attacker_p1(dh(y,x))/5000
--- Query inj-event(BobRiceve(pk(aIkPriv[]),m)) ==> inj-event(AliceInvia(pk(aIkPriv[]),m)) in process 1.
+-- Query inj-event(BobReceives(pk(aIkPriv[]),m)) ==> inj-event(AliceSends(pk(aIkPriv[]),m)) in process 1.
 Translating the process into Horn clauses...
 Completing...
 200 rules inserted. Base: 200 rules (46 with conclusion selected). Queue: 146 rules.
@@ -412,22 +412,22 @@ select attacker(pk(x))/-5000
 ok, secrecy assumption verified: fact unreachable attacker(aIkPriv[])
 ok, secrecy assumption verified: fact unreachable attacker(bIkPriv[])
 ok, secrecy assumption verified: fact unreachable attacker(bSpkPriv[])
-Starting query inj-event(BobRiceve(pk(aIkPriv[]),m)) ==> inj-event(AliceInvia(pk(aIkPriv[]),m))
-goal reachable: b-inj-event(AliceInvia(pk(aIkPriv[]),aead_enc(hkdf_ck(mac(hkdf_ck(G2B(dh(pk(bSpkPriv[]),aEk2Priv_1)),hkdf_rk(hash4(G2B(dh(pk(bSpkPriv[]),aIkPriv[])),G2B(dh(pk(bIkPriv[]),aEk1Priv_1)),G2B(dh(pk(bSpkPriv[]),aEk1Priv_1)),G2B(dh(pk(aEk1Priv_1),bOpkPriv[]))),nil)),nil),nil),secret_msg[],hash3(G2B(pk(aIkPriv[])),G2B(pk(bIkPriv[])),G2B(pk(aEk2Priv_1))))),@occ27_1) && b-event(@p_act(@occ6_1[],(pk(bIkPriv[]),Bundle(sign(pk(bSpkPriv[]),bIkPriv[]),pk(bSpkPriv[]),pk(bOpkPriv[]))))) && b-event(@p_act(@occ39_1[],(pk(aIkPriv[]),pk(aEk1Priv_1),pk(aEk2Priv_1),aead_enc(hkdf_ck(mac(hkdf_ck(G2B(dh(pk(bSpkPriv[]),aEk2Priv_1)),hkdf_rk(hash4(G2B(dh(pk(bSpkPriv[]),aIkPriv[])),G2B(dh(pk(bIkPriv[]),aEk1Priv_1)),G2B(dh(pk(bSpkPriv[]),aEk1Priv_1)),G2B(dh(pk(aEk1Priv_1),bOpkPriv[]))),nil)),nil),nil),secret_msg[],hash3(G2B(pk(aIkPriv[])),G2B(pk(bIkPriv[])),G2B(pk(aEk2Priv_1))))))) -> inj-event(BobRiceve(pk(aIkPriv[]),aead_enc(hkdf_ck(mac(hkdf_ck(G2B(dh(pk(bSpkPriv[]),aEk2Priv_1)),hkdf_rk(hash4(G2B(dh(pk(bSpkPriv[]),aIkPriv[])),G2B(dh(pk(bIkPriv[]),aEk1Priv_1)),G2B(dh(pk(bSpkPriv[]),aEk1Priv_1)),G2B(dh(pk(aEk1Priv_1),bOpkPriv[]))),nil)),nil),nil),secret_msg[],hash3(G2B(pk(aIkPriv[])),G2B(pk(bIkPriv[])),G2B(pk(aEk2Priv_1))))),@occ54_1)
+Starting query inj-event(BobReceives(pk(aIkPriv[]),m)) ==> inj-event(AliceSends(pk(aIkPriv[]),m))
+goal reachable: b-inj-event(AliceSends(pk(aIkPriv[]),aead_enc(hkdf_ck(mac(hkdf_ck(G2B(dh(pk(bSpkPriv[]),aEk2Priv_1)),hkdf_rk(hash4(G2B(dh(pk(bSpkPriv[]),aIkPriv[])),G2B(dh(pk(bIkPriv[]),aEk1Priv_1)),G2B(dh(pk(bSpkPriv[]),aEk1Priv_1)),G2B(dh(pk(aEk1Priv_1),bOpkPriv[]))),nil)),nil),nil),secret_msg[],hash3(G2B(pk(aIkPriv[])),G2B(pk(bIkPriv[])),G2B(pk(aEk2Priv_1))))),@occ27_1) && b-event(@p_act(@occ6_1[],(pk(bIkPriv[]),Bundle(sign(pk(bSpkPriv[]),bIkPriv[]),pk(bSpkPriv[]),pk(bOpkPriv[]))))) && b-event(@p_act(@occ39_1[],(pk(aIkPriv[]),pk(aEk1Priv_1),pk(aEk2Priv_1),aead_enc(hkdf_ck(mac(hkdf_ck(G2B(dh(pk(bSpkPriv[]),aEk2Priv_1)),hkdf_rk(hash4(G2B(dh(pk(bSpkPriv[]),aIkPriv[])),G2B(dh(pk(bIkPriv[]),aEk1Priv_1)),G2B(dh(pk(bSpkPriv[]),aEk1Priv_1)),G2B(dh(pk(aEk1Priv_1),bOpkPriv[]))),nil)),nil),nil),secret_msg[],hash3(G2B(pk(aIkPriv[])),G2B(pk(bIkPriv[])),G2B(pk(aEk2Priv_1))))))) -> inj-event(BobReceives(pk(aIkPriv[]),aead_enc(hkdf_ck(mac(hkdf_ck(G2B(dh(pk(bSpkPriv[]),aEk2Priv_1)),hkdf_rk(hash4(G2B(dh(pk(bSpkPriv[]),aIkPriv[])),G2B(dh(pk(bIkPriv[]),aEk1Priv_1)),G2B(dh(pk(bSpkPriv[]),aEk1Priv_1)),G2B(dh(pk(aEk1Priv_1),bOpkPriv[]))),nil)),nil),nil),secret_msg[],hash3(G2B(pk(aIkPriv[])),G2B(pk(bIkPriv[])),G2B(pk(aEk2Priv_1))))),@occ54_1)
 The 1st, 2nd, 3rd hypotheses occur strictly before the conclusion.
 Abbreviations:
 aEk2Priv_1 = aEk2Priv[bOpkPub = pk(bOpkPriv[]),bSpkPub = pk(bSpkPriv[]),bSig = sign(pk(bSpkPriv[]),bIkPriv[])]
 aEk1Priv_1 = aEk1Priv[bOpkPub = pk(bOpkPriv[]),bSpkPub = pk(bSpkPriv[]),bSig = sign(pk(bSpkPriv[]),bIkPriv[])]
 @occ54_1 = @occ54[msg1Enc_1 = aead_enc(hkdf_ck(mac(hkdf_ck(G2B(dh(pk(bSpkPriv[]),aEk2Priv_1)),hkdf_rk(hash4(G2B(dh(pk(bSpkPriv[]),aIkPriv[])),G2B(dh(pk(bIkPriv[]),aEk1Priv_1)),G2B(dh(pk(bSpkPriv[]),aEk1Priv_1)),G2B(dh(pk(aEk1Priv_1),bOpkPriv[]))),nil)),nil),nil),secret_msg[],hash3(G2B(pk(aIkPriv[])),G2B(pk(bIkPriv[])),G2B(pk(aEk2Priv_1)))),aEk2Pub_1 = pk(aEk2Priv_1),aEk1Pub_1 = pk(aEk1Priv_1)]
 @occ27_1 = @occ27[bOpkPub = pk(bOpkPriv[]),bSpkPub = pk(bSpkPriv[]),bSig = sign(pk(bSpkPriv[]),bIkPriv[])]
-RESULT inj-event(BobRiceve(pk(aIkPriv[]),m)) ==> inj-event(AliceInvia(pk(aIkPriv[]),m)) is true.
+RESULT inj-event(BobReceives(pk(aIkPriv[]),m)) ==> inj-event(AliceSends(pk(aIkPriv[]),m)) is true.
 
 --------------------------------------------------------------
 Verification summary:
 
 Query not attacker_p1(secret_msg[]) is true.
 
-Query inj-event(BobRiceve(pk(aIkPriv[]),m)) ==> inj-event(AliceInvia(pk(aIkPriv[]),m)) is true.
+Query inj-event(BobReceives(pk(aIkPriv[]),m)) ==> inj-event(AliceSends(pk(aIkPriv[]),m)) is true.
 
 --------------------------------------------------------------
 

@@ -17,7 +17,7 @@ Process 0 (that is, the initial process):
     {15}let messageKey: bitstring = hkdf_mk(kdfInput,nil) in
     {16}let blobSecEnc: bitstring = senc(blobSec,messageKey) in
     {17}let blobSecSigned: bitstring = sign(blobSecEnc,aSigPriv_1) in
-    {18}event AliceInvia(blobSecEnc);
+    {18}event AliceSends(blobSecEnc);
     {19}out(c, (aSigPub_1,blobSecEnc,blobSecSigned,photoEnc));
     {20}phase 1;
     {21}out(c, chainKey2)
@@ -32,7 +32,7 @@ Process 0 (that is, the initial process):
     {29}let BlobData(ephAES_1: bitstring,ephMAC_1: bitstring,photoMac_1: bitstring) = sdec(blobSecEnc_1,messageKey_1) in
     {30}if (mac(photoEnc_1,ephMAC_1) = photoMac_1) then
     {31}let photoDec: bitstring = sdec(photoEnc_1,ephAES_1) in
-    {32}event BobRiceve(blobSecEnc_1)
+    {32}event BobReceives(blobSecEnc_1)
 ) | (
     {33}!
     {34}let aChainKey_3: bitstring = aChainKey in
@@ -44,7 +44,7 @@ Process 0 (that is, the initial process):
     {40}let BlobData(ephAES_2: bitstring,ephMAC_2: bitstring,photoMac_2: bitstring) = sdec(blobSecEnc_2,messageKey_2) in
     {41}if (mac(photoEnc_2,ephMAC_2) = photoMac_2) then
     {42}let photoDec_1: bitstring = sdec(photoEnc_2,ephAES_2) in
-    {43}event CharlieRiceve(blobSecEnc_2)
+    {43}event CharlieReceives(blobSecEnc_2)
 )
 
 --  Process 1 (that is, process 0, with let moved downwards):
@@ -61,7 +61,7 @@ Process 0 (that is, the initial process):
     {11}let photoMac: bitstring = mac(photoEnc,ephMAC) in
     {12}let blobSec: bitstring = BlobData(ephAES,ephMAC,photoMac) in
     {16}let blobSecEnc: bitstring = senc(blobSec,messageKey) in
-    {18}event AliceInvia(blobSecEnc);
+    {18}event AliceSends(blobSecEnc);
     {6}let aSigPriv_1: exponent = aSigPriv in
     {17}let blobSecSigned: bitstring = sign(blobSecEnc,aSigPriv_1) in
     {7}let aSigPub_1: G = pk(aSigPriv_1) in
@@ -81,7 +81,7 @@ Process 0 (that is, the initial process):
         {29}let BlobData(ephAES_1: bitstring,ephMAC_1: bitstring,photoMac_1: bitstring) = sdec(blobSecEnc_1,messageKey_1) in
         {30}if (mac(photoEnc_1,ephMAC_1) = photoMac_1) then
         {31}let photoDec: bitstring = sdec(photoEnc_1,ephAES_1) in
-        {32}event BobRiceve(blobSecEnc_1)
+        {32}event BobReceives(blobSecEnc_1)
     ) | (
         {33}!
         {35}in(c, (=aSigPub,blobSecEnc_2: bitstring,blobSecSigned_2: bitstring,photoEnc_2: bitstring));
@@ -92,7 +92,7 @@ Process 0 (that is, the initial process):
         {40}let BlobData(ephAES_2: bitstring,ephMAC_2: bitstring,photoMac_2: bitstring) = sdec(blobSecEnc_2,messageKey_2) in
         {41}if (mac(photoEnc_2,ephMAC_2) = photoMac_2) then
         {42}let photoDec_1: bitstring = sdec(photoEnc_2,ephAES_2) in
-        {43}event CharlieRiceve(blobSecEnc_2)
+        {43}event CharlieReceives(blobSecEnc_2)
     )
 )
 
@@ -111,11 +111,11 @@ Translating the process into Horn clauses...
 Completing...
 Starting query not attacker_p1(ephMAC[!1 = v])
 RESULT not attacker_p1(ephMAC[!1 = v]) is true.
--- Query inj-event(BobRiceve(m)) ==> inj-event(AliceInvia(m)) in process 1.
+-- Query inj-event(BobReceives(m)) ==> inj-event(AliceSends(m)) in process 1.
 Translating the process into Horn clauses...
 Completing...
-Starting query inj-event(BobRiceve(m)) ==> inj-event(AliceInvia(m))
-goal reachable: @sid ≠ @sid_1 && b-event(@p_act(@occ24_4,(pk(aSigPriv[]),senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil)),sign(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil)),aSigPriv[]),senc(photo[],ephAES_3)))) && b-inj-event(AliceInvia(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ18_1) && b-event(@p_act(@occ24_5,(pk(aSigPriv[]),senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil)),sign(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil)),aSigPriv[]),senc(photo[],ephAES_3)))) -> inj-event(BobRiceve(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ32_1) && inj-event(BobRiceve(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ32_2)
+Starting query inj-event(BobReceives(m)) ==> inj-event(AliceSends(m))
+goal reachable: @sid ≠ @sid_1 && b-event(@p_act(@occ24_4,(pk(aSigPriv[]),senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil)),sign(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil)),aSigPriv[]),senc(photo[],ephAES_3)))) && b-inj-event(AliceSends(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ18_1) && b-event(@p_act(@occ24_5,(pk(aSigPriv[]),senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil)),sign(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil)),aSigPriv[]),senc(photo[],ephAES_3)))) -> inj-event(BobReceives(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ32_1) && inj-event(BobReceives(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ32_2)
 Abbreviations:
 ephAES_3 = ephAES[!1 = @sid_2]
 ephMAC_3 = ephMAC[!1 = @sid_2]
@@ -135,7 +135,7 @@ ephMAC_3 = ephMAC[!1 = @sid]
 @occ18_1 = @occ18[!1 = @sid]
 @occ24_5 = @occ24_3[!1 = @sid_2]
 
-1. The event AliceInvia(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))) (with occurrence name @occ18_1) may be executed at {18}.
+1. The event AliceSends(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))) (with occurrence name @occ18_1) may be executed at {18}.
 So the message (pk(aSigPriv[]),senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil)),sign(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil)),aSigPriv[]),senc(photo[],ephAES_3)) may be sent to the attacker at output {19}.
 attacker((pk(aSigPriv[]),senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil)),sign(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil)),aSigPriv[]),senc(photo[],ephAES_3))).
 
@@ -164,27 +164,27 @@ attacker((pk(aSigPriv[]),senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES
 
 7. The event @p_act(@occ24_5,(pk(aSigPriv[]),senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil)),sign(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil)),aSigPriv[]),senc(photo[],ephAES_3))) records how variables are instantiated at {24}.
 The message (pk(aSigPriv[]),senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil)),sign(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil)),aSigPriv[]),senc(photo[],ephAES_3)) that the attacker may have by 6 may be received at input {24}.
-So event BobRiceve(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))) may be executed at {32} in session @sid_2.
-inj-event(BobRiceve(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ32_2).
+So event BobReceives(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))) may be executed at {32} in session @sid_2.
+inj-event(BobReceives(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ32_2).
 
-8. By 7, inj-event(BobRiceve(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ32_2).
+8. By 7, inj-event(BobReceives(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ32_2).
 The goal is reached, represented in the following fact:
-inj-event(BobRiceve(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ32_2).
+inj-event(BobReceives(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ32_2).
 
 9. The event @p_act(@occ24_4,(pk(aSigPriv[]),senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil)),sign(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil)),aSigPriv[]),senc(photo[],ephAES_3))) records how variables are instantiated at {24}.
 The message (pk(aSigPriv[]),senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil)),sign(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil)),aSigPriv[]),senc(photo[],ephAES_3)) that the attacker may have by 6 may be received at input {24}.
-So event BobRiceve(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))) may be executed at {32} in session @sid_1.
-inj-event(BobRiceve(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ32_1).
+So event BobReceives(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))) may be executed at {32} in session @sid_1.
+inj-event(BobReceives(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ32_1).
 
-10. By 9, inj-event(BobRiceve(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ32_1).
+10. By 9, inj-event(BobReceives(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ32_1).
 The goal is reached, represented in the following fact:
-inj-event(BobRiceve(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ32_1).
+inj-event(BobReceives(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ32_1).
 
-11. By 10, inj-event(BobRiceve(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ32_1).
-By 8, inj-event(BobRiceve(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ32_2).
+11. By 10, inj-event(BobReceives(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ32_1).
+By 8, inj-event(BobReceives(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ32_2).
 We have @occ32_1 ≠ @occ32_2.
 The goals for injectivity are reached, combined in the following fact:
-inj-event(BobRiceve(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ32_1) && inj-event(BobRiceve(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ32_2).
+inj-event(BobReceives(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ32_1) && inj-event(BobReceives(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ32_2).
 
 
 A more detailed output of the traces is available with
@@ -198,28 +198,28 @@ new ephAES: bitstring creating ephAES_4 at {8} in copy a
 
 new ephMAC: bitstring creating ephMAC_4 at {9} in copy a
 
-event AliceInvia(senc(BlobData(ephAES_4,ephMAC_4,mac(senc(photo,ephAES_4),ephMAC_4)),hkdf_mk(mac(aChainKey_4,nil),nil))) at {18} in copy a
+event AliceSends(senc(BlobData(ephAES_4,ephMAC_4,mac(senc(photo,ephAES_4),ephMAC_4)),hkdf_mk(mac(aChainKey_4,nil),nil))) at {18} in copy a
 
 out(c, (~M,~M_1,~M_2,~M_3)) with ~M = pk(aSigPriv_2), ~M_1 = senc(BlobData(ephAES_4,ephMAC_4,mac(senc(photo,ephAES_4),ephMAC_4)),hkdf_mk(mac(aChainKey_4,nil),nil)), ~M_2 = sign(senc(BlobData(ephAES_4,ephMAC_4,mac(senc(photo,ephAES_4),ephMAC_4)),hkdf_mk(mac(aChainKey_4,nil),nil)),aSigPriv_2), ~M_3 = senc(photo,ephAES_4) at {19} in copy a
 
 in(c, (~M,~M_1,~M_2,~M_3)) with ~M = pk(aSigPriv_2), ~M_1 = senc(BlobData(ephAES_4,ephMAC_4,mac(senc(photo,ephAES_4),ephMAC_4)),hkdf_mk(mac(aChainKey_4,nil),nil)), ~M_2 = sign(senc(BlobData(ephAES_4,ephMAC_4,mac(senc(photo,ephAES_4),ephMAC_4)),hkdf_mk(mac(aChainKey_4,nil),nil)),aSigPriv_2), ~M_3 = senc(photo,ephAES_4) at {24} in copy a_1
 
-event BobRiceve(senc(BlobData(ephAES_4,ephMAC_4,mac(senc(photo,ephAES_4),ephMAC_4)),hkdf_mk(mac(aChainKey_4,nil),nil))) at {32} in copy a_1 (goal)
+event BobReceives(senc(BlobData(ephAES_4,ephMAC_4,mac(senc(photo,ephAES_4),ephMAC_4)),hkdf_mk(mac(aChainKey_4,nil),nil))) at {32} in copy a_1 (goal)
 
 in(c, (~M,~M_1,~M_2,~M_3)) with ~M = pk(aSigPriv_2), ~M_1 = senc(BlobData(ephAES_4,ephMAC_4,mac(senc(photo,ephAES_4),ephMAC_4)),hkdf_mk(mac(aChainKey_4,nil),nil)), ~M_2 = sign(senc(BlobData(ephAES_4,ephMAC_4,mac(senc(photo,ephAES_4),ephMAC_4)),hkdf_mk(mac(aChainKey_4,nil),nil)),aSigPriv_2), ~M_3 = senc(photo,ephAES_4) at {24} in copy a_2
 
-event BobRiceve(senc(BlobData(ephAES_4,ephMAC_4,mac(senc(photo,ephAES_4),ephMAC_4)),hkdf_mk(mac(aChainKey_4,nil),nil))) at {32} in copy a_2 (goal)
+event BobReceives(senc(BlobData(ephAES_4,ephMAC_4,mac(senc(photo,ephAES_4),ephMAC_4)),hkdf_mk(mac(aChainKey_4,nil),nil))) at {32} in copy a_2 (goal)
 
-The event BobRiceve(senc(BlobData(ephAES_4,ephMAC_4,mac(senc(photo,ephAES_4),ephMAC_4)),hkdf_mk(mac(aChainKey_4,nil),nil))) is executed at {32} in copy a_1.
-The event BobRiceve(senc(BlobData(ephAES_4,ephMAC_4,mac(senc(photo,ephAES_4),ephMAC_4)),hkdf_mk(mac(aChainKey_4,nil),nil))) is executed at {32} in copy a_2.
+The event BobReceives(senc(BlobData(ephAES_4,ephMAC_4,mac(senc(photo,ephAES_4),ephMAC_4)),hkdf_mk(mac(aChainKey_4,nil),nil))) is executed at {32} in copy a_1.
+The event BobReceives(senc(BlobData(ephAES_4,ephMAC_4,mac(senc(photo,ephAES_4),ephMAC_4)),hkdf_mk(mac(aChainKey_4,nil),nil))) is executed at {32} in copy a_2.
 A trace has been found.
-RESULT inj-event(BobRiceve(m)) ==> inj-event(AliceInvia(m)) is false.
-RESULT (but event(BobRiceve(m)) ==> event(AliceInvia(m)) is true.)
--- Query inj-event(CharlieRiceve(m)) ==> inj-event(AliceInvia(m)) in process 1.
+RESULT inj-event(BobReceives(m)) ==> inj-event(AliceSends(m)) is false.
+RESULT (but event(BobReceives(m)) ==> event(AliceSends(m)) is true.)
+-- Query inj-event(CharlieReceives(m)) ==> inj-event(AliceSends(m)) in process 1.
 Translating the process into Horn clauses...
 Completing...
-Starting query inj-event(CharlieRiceve(m)) ==> inj-event(AliceInvia(m))
-goal reachable: @sid ≠ @sid_1 && b-event(@p_act(@occ35_5,(pk(aSigPriv[]),senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil)),sign(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil)),aSigPriv[]),senc(photo[],ephAES_3)))) && b-inj-event(AliceInvia(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ18_2) && b-event(@p_act(@occ35_6,(pk(aSigPriv[]),senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil)),sign(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil)),aSigPriv[]),senc(photo[],ephAES_3)))) -> inj-event(CharlieRiceve(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ43_1) && inj-event(CharlieRiceve(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ43_2)
+Starting query inj-event(CharlieReceives(m)) ==> inj-event(AliceSends(m))
+goal reachable: @sid ≠ @sid_1 && b-event(@p_act(@occ35_5,(pk(aSigPriv[]),senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil)),sign(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil)),aSigPriv[]),senc(photo[],ephAES_3)))) && b-inj-event(AliceSends(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ18_2) && b-event(@p_act(@occ35_6,(pk(aSigPriv[]),senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil)),sign(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil)),aSigPriv[]),senc(photo[],ephAES_3)))) -> inj-event(CharlieReceives(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ43_1) && inj-event(CharlieReceives(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ43_2)
 Abbreviations:
 ephAES_3 = ephAES[!1 = @sid_2]
 ephMAC_3 = ephMAC[!1 = @sid_2]
@@ -239,7 +239,7 @@ ephMAC_3 = ephMAC[!1 = @sid]
 @occ18_2 = @occ18_1[!1 = @sid]
 @occ35_6 = @occ35_4[!1 = @sid_2]
 
-1. The event AliceInvia(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))) (with occurrence name @occ18_2) may be executed at {18}.
+1. The event AliceSends(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))) (with occurrence name @occ18_2) may be executed at {18}.
 So the message (pk(aSigPriv[]),senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil)),sign(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil)),aSigPriv[]),senc(photo[],ephAES_3)) may be sent to the attacker at output {19}.
 attacker((pk(aSigPriv[]),senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil)),sign(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil)),aSigPriv[]),senc(photo[],ephAES_3))).
 
@@ -268,27 +268,27 @@ attacker((pk(aSigPriv[]),senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES
 
 7. The event @p_act(@occ35_6,(pk(aSigPriv[]),senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil)),sign(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil)),aSigPriv[]),senc(photo[],ephAES_3))) records how variables are instantiated at {35}.
 The message (pk(aSigPriv[]),senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil)),sign(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil)),aSigPriv[]),senc(photo[],ephAES_3)) that the attacker may have by 6 may be received at input {35}.
-So event CharlieRiceve(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))) may be executed at {43} in session @sid_2.
-inj-event(CharlieRiceve(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ43_2).
+So event CharlieReceives(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))) may be executed at {43} in session @sid_2.
+inj-event(CharlieReceives(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ43_2).
 
-8. By 7, inj-event(CharlieRiceve(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ43_2).
+8. By 7, inj-event(CharlieReceives(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ43_2).
 The goal is reached, represented in the following fact:
-inj-event(CharlieRiceve(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ43_2).
+inj-event(CharlieReceives(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ43_2).
 
 9. The event @p_act(@occ35_5,(pk(aSigPriv[]),senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil)),sign(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil)),aSigPriv[]),senc(photo[],ephAES_3))) records how variables are instantiated at {35}.
 The message (pk(aSigPriv[]),senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil)),sign(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil)),aSigPriv[]),senc(photo[],ephAES_3)) that the attacker may have by 6 may be received at input {35}.
-So event CharlieRiceve(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))) may be executed at {43} in session @sid_1.
-inj-event(CharlieRiceve(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ43_1).
+So event CharlieReceives(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))) may be executed at {43} in session @sid_1.
+inj-event(CharlieReceives(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ43_1).
 
-10. By 9, inj-event(CharlieRiceve(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ43_1).
+10. By 9, inj-event(CharlieReceives(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ43_1).
 The goal is reached, represented in the following fact:
-inj-event(CharlieRiceve(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ43_1).
+inj-event(CharlieReceives(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ43_1).
 
-11. By 10, inj-event(CharlieRiceve(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ43_1).
-By 8, inj-event(CharlieRiceve(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ43_2).
+11. By 10, inj-event(CharlieReceives(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ43_1).
+By 8, inj-event(CharlieReceives(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ43_2).
 We have @occ43_1 ≠ @occ43_2.
 The goals for injectivity are reached, combined in the following fact:
-inj-event(CharlieRiceve(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ43_1) && inj-event(CharlieRiceve(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ43_2).
+inj-event(CharlieReceives(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ43_1) && inj-event(CharlieReceives(senc(BlobData(ephAES_3,ephMAC_3,mac(senc(photo[],ephAES_3),ephMAC_3)),hkdf_mk(mac(aChainKey[],nil),nil))),@occ43_2).
 
 
 A more detailed output of the traces is available with
@@ -302,23 +302,23 @@ new ephAES: bitstring creating ephAES_4 at {8} in copy a
 
 new ephMAC: bitstring creating ephMAC_4 at {9} in copy a
 
-event AliceInvia(senc(BlobData(ephAES_4,ephMAC_4,mac(senc(photo,ephAES_4),ephMAC_4)),hkdf_mk(mac(aChainKey_4,nil),nil))) at {18} in copy a
+event AliceSends(senc(BlobData(ephAES_4,ephMAC_4,mac(senc(photo,ephAES_4),ephMAC_4)),hkdf_mk(mac(aChainKey_4,nil),nil))) at {18} in copy a
 
 out(c, (~M,~M_1,~M_2,~M_3)) with ~M = pk(aSigPriv_2), ~M_1 = senc(BlobData(ephAES_4,ephMAC_4,mac(senc(photo,ephAES_4),ephMAC_4)),hkdf_mk(mac(aChainKey_4,nil),nil)), ~M_2 = sign(senc(BlobData(ephAES_4,ephMAC_4,mac(senc(photo,ephAES_4),ephMAC_4)),hkdf_mk(mac(aChainKey_4,nil),nil)),aSigPriv_2), ~M_3 = senc(photo,ephAES_4) at {19} in copy a
 
 in(c, (~M,~M_1,~M_2,~M_3)) with ~M = pk(aSigPriv_2), ~M_1 = senc(BlobData(ephAES_4,ephMAC_4,mac(senc(photo,ephAES_4),ephMAC_4)),hkdf_mk(mac(aChainKey_4,nil),nil)), ~M_2 = sign(senc(BlobData(ephAES_4,ephMAC_4,mac(senc(photo,ephAES_4),ephMAC_4)),hkdf_mk(mac(aChainKey_4,nil),nil)),aSigPriv_2), ~M_3 = senc(photo,ephAES_4) at {35} in copy a_1
 
-event CharlieRiceve(senc(BlobData(ephAES_4,ephMAC_4,mac(senc(photo,ephAES_4),ephMAC_4)),hkdf_mk(mac(aChainKey_4,nil),nil))) at {43} in copy a_1 (goal)
+event CharlieReceives(senc(BlobData(ephAES_4,ephMAC_4,mac(senc(photo,ephAES_4),ephMAC_4)),hkdf_mk(mac(aChainKey_4,nil),nil))) at {43} in copy a_1 (goal)
 
 in(c, (~M,~M_1,~M_2,~M_3)) with ~M = pk(aSigPriv_2), ~M_1 = senc(BlobData(ephAES_4,ephMAC_4,mac(senc(photo,ephAES_4),ephMAC_4)),hkdf_mk(mac(aChainKey_4,nil),nil)), ~M_2 = sign(senc(BlobData(ephAES_4,ephMAC_4,mac(senc(photo,ephAES_4),ephMAC_4)),hkdf_mk(mac(aChainKey_4,nil),nil)),aSigPriv_2), ~M_3 = senc(photo,ephAES_4) at {35} in copy a_2
 
-event CharlieRiceve(senc(BlobData(ephAES_4,ephMAC_4,mac(senc(photo,ephAES_4),ephMAC_4)),hkdf_mk(mac(aChainKey_4,nil),nil))) at {43} in copy a_2 (goal)
+event CharlieReceives(senc(BlobData(ephAES_4,ephMAC_4,mac(senc(photo,ephAES_4),ephMAC_4)),hkdf_mk(mac(aChainKey_4,nil),nil))) at {43} in copy a_2 (goal)
 
-The event CharlieRiceve(senc(BlobData(ephAES_4,ephMAC_4,mac(senc(photo,ephAES_4),ephMAC_4)),hkdf_mk(mac(aChainKey_4,nil),nil))) is executed at {43} in copy a_1.
-The event CharlieRiceve(senc(BlobData(ephAES_4,ephMAC_4,mac(senc(photo,ephAES_4),ephMAC_4)),hkdf_mk(mac(aChainKey_4,nil),nil))) is executed at {43} in copy a_2.
+The event CharlieReceives(senc(BlobData(ephAES_4,ephMAC_4,mac(senc(photo,ephAES_4),ephMAC_4)),hkdf_mk(mac(aChainKey_4,nil),nil))) is executed at {43} in copy a_1.
+The event CharlieReceives(senc(BlobData(ephAES_4,ephMAC_4,mac(senc(photo,ephAES_4),ephMAC_4)),hkdf_mk(mac(aChainKey_4,nil),nil))) is executed at {43} in copy a_2.
 A trace has been found.
-RESULT inj-event(CharlieRiceve(m)) ==> inj-event(AliceInvia(m)) is false.
-RESULT (but event(CharlieRiceve(m)) ==> event(AliceInvia(m)) is true.)
+RESULT inj-event(CharlieReceives(m)) ==> inj-event(AliceSends(m)) is false.
+RESULT (but event(CharlieReceives(m)) ==> event(AliceSends(m)) is true.)
 
 --------------------------------------------------------------
 Verification summary:
@@ -329,9 +329,9 @@ Query not attacker_p1(ephAES[!1 = v]) is true.
 
 Query not attacker_p1(ephMAC[!1 = v]) is true.
 
-Query inj-event(BobRiceve(m)) ==> inj-event(AliceInvia(m)) is false.
+Query inj-event(BobReceives(m)) ==> inj-event(AliceSends(m)) is false.
 
-Query inj-event(CharlieRiceve(m)) ==> inj-event(AliceInvia(m)) is false.
+Query inj-event(CharlieReceives(m)) ==> inj-event(AliceSends(m)) is false.
 
 --------------------------------------------------------------
 
