@@ -107,8 +107,8 @@ yarn add stick-protocol-handlers@1.2.2
 ## Verification Tests
 
 The protocol's core properties are checked by two generations of formal models: a legacy set in
-<a href="https://verifpal.com/">Verifpal</a>, kept for reference, and a stricter translation into
-<a href="https://bblanche.gitlabpages.inria.fr/proverif/">ProVerif</a>, which is the one to trust going forward.
+<a href="https://verifpal.com/">Verifpal</a>, kept for reference, and a translation into
+<a href="https://bblanche.gitlabpages.inria.fr/proverif/">ProVerif</a> that extends it.
 
 ### Verifpal Models
 
@@ -125,10 +125,9 @@ in [NOTICE.md](./NOTICE.md).
 
 ### ProVerif Models
 
-Located under `FormalVerification/ProVerifModels`: a translation of the same models with stricter queries. Where
-Verifpal asks only whether a message is authentic, these also ask whether it could have been replayed, whether it
-binds to the sender's identity, and — where a password stands in for a secret — whether it survives offline guessing.
-Six of the eleven have no Verifpal counterpart: one ablates a protocol feature to isolate how much depends on it,
+Located under `FormalVerification/ProVerifModels`: the Verifpal models rewritten in ProVerif, a tool already used to
+verify the Signal protocol and TLS 1.3. The difference is one of modelling practice rather than of what can be asked,
+since Verifpal 1.6.7 counts replay too. Six of the eleven have no Verifpal counterpart: one ablates a protocol feature to isolate how much depends on it,
 three run the same protocol under concurrent sessions, one isolates the symmetric ratchet over two sequential
 messages, and one is a historical pre-fix variant kept only for comparison against its fixed counterpart.
 

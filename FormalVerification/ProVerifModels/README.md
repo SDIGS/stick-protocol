@@ -104,5 +104,5 @@ Bob never reaches the decryption, and the confidentiality query ends up answered
 substance took place.
 
 `05_malicious_no_explicit_server.vp` reformulates the question without the scripted move, asking instead what happens
-when Bob accepts the verification key from the network rather than from a locally established value. Its two ProVerif
-counterparts are in the table above. See [NOTICE.md](../../NOTICE.md) for what this fork adds.
+when Bob accepts the verification key from the network rather than from a locally established value. Its ProVerif
+counterparts are the three `05_` models in the table above. See [NOTICE.md](../../NOTICE.md) for what this fork adds.
